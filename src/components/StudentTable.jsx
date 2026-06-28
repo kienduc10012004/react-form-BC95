@@ -1,52 +1,88 @@
-import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { deleteStudent, setEditingStudent } from '../store/slices/studentSlice';
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { deleteStudent, setEditingStudent } from "../store/slices/studentSlice";
 
 export default function StudentTable() {
-  const [searchTerm, setSearchTerm] = useState('');
-  const students = useSelector(state => state.students.list);
+  const [searchTerm, setSearchTerm] = useState("");
+  const students = useSelector((state) => state.students.studentList);
   const dispatch = useDispatch();
 
-  const filteredData = students.filter(s => 
-    s.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredData = students.filter((student) => {
+    const keyword = searchTerm.trim().toLowerCase();
+
+    return (
+      student.maSV.toLowerCase().includes(keyword) ||
+      student.hoTen.toLowerCase().includes(keyword) ||
+      student.soDienThoai.toLowerCase().includes(keyword) ||
+      student.email.toLowerCase().includes(keyword)
+    );
+  });
+
+  const handleDelete = (maSV) => {
+    if (window.confirm("Bạn có chắc muốn xóa sinh viên này không?")) {
+      dispatch(deleteStudent(maSV));
+    }
+  };
 
   return (
-    <div className="max-w-4xl mx-auto p-4">
-      <div className="mb-4">
-        <label className="block font-semibold mb-1">Tìm kiếm theo tên...</label>
-        <input 
-          className="w-full border p-2 rounded border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-      </div>
+    <section className="mt-6">
+      <input
+        type="text"
+        placeholder="Tìm kiếm theo mã, họ tên, số điện thoại, email..."
+        value={searchTerm}
+        onChange={(event) => setSearchTerm(event.target.value)}
+        className="w-full rounded border border-gray-300 px-4 py-2 outline-none focus:border-blue-500"
+      />
 
-      <table className="w-full border">
-        <thead>
-          <tr className="bg-gray-800 text-white">
-            <th className="p-3 text-left">Mã SV</th>
-            <th className="p-3 text-left">Họ tên</th>
-            <th className="p-3 text-left">Số điện thoại</th>
-            <th className="p-3 text-left">Email</th>
-            <th className="p-3 text-left">Hành động</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredData.map(s => (
-            <tr key={s.id} className="border-b">
-              <td className="p-3">{s.id}</td>
-              <td className="p-3">{s.name}</td>
-              <td className="p-3">{s.phone}</td>
-              <td className="p-3">{s.email}</td>
-              <td className="p-3 space-x-2">
-                <button onClick={() => dispatch(setEditingStudent(s))} className="bg-blue-500 text-white px-3 py-1 rounded">Sửa</button>
-                <button onClick={() => dispatch(deleteStudent(s.id))} className="bg-red-500 text-white px-3 py-1 rounded">Xóa</button>
-              </td>
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-gray-800 text-white">
+              <th className="px-4 py-3 text-left">Mã SV</th>
+              <th className="px-4 py-3 text-left">Họ tên</th>
+              <th className="px-4 py-3 text-left">Số điện thoại</th>
+              <th className="px-4 py-3 text-left">Email</th>
+              <th className="px-4 py-3 text-center">Hành động</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+
+          <tbody>
+            {filteredData.length > 0 ? (
+              filteredData.map((student) => (
+                <tr key={student.maSV} className="border-b hover:bg-gray-50">
+                  <td className="px-4 py-3">{student.maSV}</td>
+                  <td className="px-4 py-3">{student.hoTen}</td>
+                  <td className="px-4 py-3">{student.soDienThoai}</td>
+                  <td className="px-4 py-3">{student.email}</td>
+                  <td className="px-4 py-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => dispatch(setEditingStudent(student))}
+                      className="mr-2 rounded bg-yellow-500 px-3 py-1 text-white hover:bg-yellow-600"
+                    >
+                      Sửa
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(student.maSV)}
+                      className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
+                    >
+                      Xóa
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="5" className="py-5 text-center text-gray-500">
+                  Không tìm thấy sinh viên
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

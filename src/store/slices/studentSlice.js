@@ -3,15 +3,15 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   studentList: [
     {
-      maSV: "122345671",
+      maSV: "12234567",
       hoTen: "Nguyễn Văn A",
-      soDienThoai: "09381111111",
+      soDienThoai: "0938111111",
       email: "nguyenvana@gmail.com",
     },
     {
-      maSV: "112345672",
+      maSV: "11234567",
       hoTen: "Nguyễn Văn B",
-      soDienThoai: "09382223222",
+      soDienThoai: "0938222322",
       email: "nguyenvanb@gmail.com",
     },
   ],
@@ -28,7 +28,7 @@ const studentSlice = createSlice({
 
     deleteStudent: (state, action) => {
       state.studentList = state.studentList.filter(
-        (sv) => sv.maSV !== action.payload
+        (student) => student.maSV !== action.payload
       );
     },
 
@@ -38,7 +38,7 @@ const studentSlice = createSlice({
 
     updateStudent: (state, action) => {
       const index = state.studentList.findIndex(
-        (sv) => sv.maSV === action.payload.maSV
+        (student) => student.maSV === action.payload.maSV
       );
 
       if (index !== -1) {
